@@ -57,6 +57,12 @@ const WC_DAY = rangeArray(1, 31);
 const WC_MONTH = rangeArray(0, 11);
 const WC_WEEKDAY = rangeArray(0, 6);
 
+// Shared single-value arrays, same immutable-by-reference contract as WC_*.
+// Indexed by FINAL stored value: minute/hour/day/weekday use v; month uses v-1
+// (pre-shifted, so the post-loop decrement never touches a shared array).
+const SINGLETONS: number[][] = [];
+for (let i = 0; i < 60; i++) SINGLETONS[i] = [i];
+
 export function parse(expression: string): ParsedCron {
   const s = expression;
   const n = s.length;
@@ -71,6 +77,7 @@ export function parse(expression: string): ParsedCron {
   let dayIsWildcard = false;
   let monthIsWildcard = false;
   let weekdayIsWildcard = false;
+  let monthShared = false; // month came from the shared pre-shifted table
   // Error precedence: the field-count error must fire before content errors,
   // so remember the first content failure (1=minute..5=weekday) and throw it
   // only after the count check.
@@ -88,6 +95,7 @@ export function parse(expression: string): ParsedCron {
   // fields are validated inline and never reach parseFieldAt.
   let tokVal = 0;
   let tokPure = true;
+  let tokStar = false; // first char of token is '*' — set at token start only
   for (let i = 0; i < n; i++) {
     const c = s.charCodeAt(i);
     if (c === 32 || (c >= 9 && c <= 13)) {
@@ -100,38 +108,41 @@ export function parse(expression: string): ParsedCron {
           // pure-digit token (never '*'): inline single-value parse
           if (idx === 0) {
             if (tokVal > 59) badField = 1;
-            else minute = [tokVal];
+            else minute = SINGLETONS[tokVal];
           } else if (idx === 1) {
             if (tokVal > 23) badField = 2;
-            else hour = [tokVal];
+            else hour = SINGLETONS[tokVal];
           } else if (idx === 2) {
             if (tokVal < 1 || tokVal > 31) badField = 3;
-            else day = [tokVal];
+            else day = SINGLETONS[tokVal];
           } else if (idx === 3) {
             if (tokVal < 1 || tokVal > 12) badField = 4;
-            else month = [tokVal];
+            else {
+              month = SINGLETONS[tokVal - 1]; // pre-shifted to 0-indexed
+              monthShared = true;
+            }
           } else {
             if (tokVal > 7) badField = 5;
-            else weekdayRaw = [tokVal];
+            else weekdayRaw = SINGLETONS[tokVal];
           }
         } else if (idx === 0) {
-          minuteIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+          minuteIsWildcard = tokStar && hi - lo === 1;
           minute = minuteIsWildcard ? WC_MINUTE : parseFieldAt(s, lo, hi, 0, 59);
           if (!minute) badField = 1;
         } else if (idx === 1) {
-          hourIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+          hourIsWildcard = tokStar && hi - lo === 1;
           hour = hourIsWildcard ? WC_HOUR : parseFieldAt(s, lo, hi, 0, 23);
           if (!hour) badField = 2;
         } else if (idx === 2) {
-          dayIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+          dayIsWildcard = tokStar && hi - lo === 1;
           day = dayIsWildcard ? WC_DAY : parseFieldAt(s, lo, hi, 1, 31);
           if (!day) badField = 3;
         } else if (idx === 3) {
-          monthIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+          monthIsWildcard = tokStar && hi - lo === 1;
           month = monthIsWildcard ? WC_MONTH : parseFieldAt(s, lo, hi, 1, 12, MONTH_NAMES);
           if (!month) badField = 4;
         } else {
-          weekdayIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+          weekdayIsWildcard = tokStar && hi - lo === 1;
           if (!weekdayIsWildcard) {
             weekdayRaw = parseFieldAt(s, lo, hi, 0, 7, WEEKDAY_NAMES);
             if (!weekdayRaw) badField = 5;
@@ -149,12 +160,14 @@ export function parse(expression: string): ParsedCron {
           lo = i;
           tokVal = d;
           tokPure = d >= 0;
+          tokStar = c === 42; // '*' lands here too (d=-6 <= 9); digits can't equal 42
         }
       } else {
         if (!inField) {
           inField = true;
           lo = i;
           tokVal = 0;
+          tokStar = c === 42;
         }
         tokPure = false;
       }
@@ -167,38 +180,41 @@ export function parse(expression: string): ParsedCron {
       if (tokPure) {
         if (idx === 0) {
           if (tokVal > 59) badField = 1;
-          else minute = [tokVal];
+          else minute = SINGLETONS[tokVal];
         } else if (idx === 1) {
           if (tokVal > 23) badField = 2;
-          else hour = [tokVal];
+          else hour = SINGLETONS[tokVal];
         } else if (idx === 2) {
           if (tokVal < 1 || tokVal > 31) badField = 3;
-          else day = [tokVal];
+          else day = SINGLETONS[tokVal];
         } else if (idx === 3) {
           if (tokVal < 1 || tokVal > 12) badField = 4;
-          else month = [tokVal];
+          else {
+            month = SINGLETONS[tokVal - 1]; // pre-shifted to 0-indexed
+            monthShared = true;
+          }
         } else {
           if (tokVal > 7) badField = 5;
-          else weekdayRaw = [tokVal];
+          else weekdayRaw = SINGLETONS[tokVal];
         }
       } else if (idx === 0) {
-        minuteIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+        minuteIsWildcard = tokStar && hi - lo === 1;
         minute = minuteIsWildcard ? WC_MINUTE : parseFieldAt(s, lo, hi, 0, 59);
         if (!minute) badField = 1;
       } else if (idx === 1) {
-        hourIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+        hourIsWildcard = tokStar && hi - lo === 1;
         hour = hourIsWildcard ? WC_HOUR : parseFieldAt(s, lo, hi, 0, 23);
         if (!hour) badField = 2;
       } else if (idx === 2) {
-        dayIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+        dayIsWildcard = tokStar && hi - lo === 1;
         day = dayIsWildcard ? WC_DAY : parseFieldAt(s, lo, hi, 1, 31);
         if (!day) badField = 3;
       } else if (idx === 3) {
-        monthIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+        monthIsWildcard = tokStar && hi - lo === 1;
         month = monthIsWildcard ? WC_MONTH : parseFieldAt(s, lo, hi, 1, 12, MONTH_NAMES);
         if (!month) badField = 4;
       } else {
-        weekdayIsWildcard = hi - lo === 1 && s.charCodeAt(lo) === 42;
+        weekdayIsWildcard = tokStar && hi - lo === 1;
         if (!weekdayIsWildcard) {
           weekdayRaw = parseFieldAt(s, lo, hi, 0, 7, WEEKDAY_NAMES);
           if (!weekdayRaw) badField = 5;
@@ -217,8 +233,9 @@ export function parse(expression: string): ParsedCron {
   // Normalize Sunday (7 -> 0); wildcard uses the pre-normalized constant.
   const weekdays = weekdayIsWildcard ? WC_WEEKDAY : normalizeWeekday(weekdayRaw!);
 
-  // month is 1-indexed from parsing; shift to 0-indexed in place (skip wildcard).
-  if (!monthIsWildcard) {
+  // month is 1-indexed from parseFieldAt; shift to 0-indexed in place
+  // (wildcard and pre-shifted shared singletons are skipped).
+  if (!monthIsWildcard && !monthShared) {
     for (let i = 0; i < month!.length; i++) month![i]--;
   }
 

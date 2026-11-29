@@ -1,6 +1,6 @@
 # Benchmark
 
-> Tested with bun v1.4.2, cron-fast v3.15.0, croner v11.0.1, cron-parser v5.10.6, cron-schedule v6.0.0, cron-validate v1.5.3
+> Tested with bun v1.4.2, cron-fast v3.16.0, croner v11.0.1, cron-parser v5.10.7, cron-schedule v8.0.1, cron-validate v1.5.3
 > Tested on MacBook M1 pro
 
 ## Performance Benchmarks
@@ -11,58 +11,58 @@ Powered by mitata.
 
 | Library       | Avg ops/sec | vs cron-fast  |
 | ------------- | ----------- | ------------- |
-| **cron-fast** | ~7084k      | baseline      |
-| cron-schedule | ~428k       | 16.6x faster  |
-| cron-parser   | ~47k        | 151.0x faster |
-| croner        | ~106k       | 66.9x faster  |
+| **cron-fast** | ~7 581k     | baseline      |
+| cron-schedule | ~291k       | 26.1x faster  |
+| cron-parser   | ~49k        | 155.5x faster |
+| croner        | ~107k       | 70.6x faster  |
 
 ### Next 100 Runs Time
 
 | Library       | Avg ops/sec | vs cron-fast |
 | ------------- | ----------- | ------------ |
-| **cron-fast** | ~144k       | baseline     |
-| cron-schedule | ~26k        | 5.6x faster  |
-| cron-parser   | ~1k         | 99.4x faster |
-| croner        | ~3k         | 44.3x faster |
+| **cron-fast** | ~148k       | baseline     |
+| cron-schedule | ~7k         | 22.6x faster |
+| cron-parser   | ~1k         | 99.0x faster |
+| croner        | ~3k         | 45.0x faster |
 
 ### Previous Execution Time
 
 | Library       | Avg ops/sec | vs cron-fast  |
 | ------------- | ----------- | ------------- |
-| **cron-fast** | ~6604k      | baseline      |
-| cron-schedule | ~438k       | 15.1x faster  |
-| cron-parser   | ~54k        | 122.0x faster |
-| croner        | ~108k       | 61.4x faster  |
+| **cron-fast** | ~7 234k     | baseline      |
+| cron-schedule | ~238k       | 30.4x faster  |
+| cron-parser   | ~52k        | 138.9x faster |
+| croner        | ~108k       | 67.0x faster  |
 
 ### Validation
 
 | Library       | Avg ops/sec | vs cron-fast  |
 | ------------- | ----------- | ------------- |
-| **cron-fast** | ~21243k     | baseline      |
-| cron-schedule | ~493k       | 43.1x faster  |
-| cron-parser   | ~152k       | 139.3x faster |
-| croner        | ~150k       | 141.7x faster |
-| cron-validate | ~1268k      | 16.7x faster  |
+| **cron-fast** | ~23 641k    | baseline      |
+| cron-schedule | ~475k       | 49.8x faster  |
+| cron-parser   | ~155k       | 152.6x faster |
+| croner        | ~147k       | 161.0x faster |
+| cron-validate | ~1 297k     | 18.2x faster  |
 
 ### Validation Varied Inputs
 
 | Library       | Avg ops/sec | vs cron-fast  |
 | ------------- | ----------- | ------------- |
-| **cron-fast** | ~18733k     | baseline      |
-| cron-schedule | ~460k       | 40.7x faster  |
-| cron-parser   | ~161k       | 116.4x faster |
-| croner        | ~135k       | 138.5x faster |
-| cron-validate | ~897k       | 20.9x faster  |
+| **cron-fast** | ~21 948k    | baseline      |
+| cron-schedule | ~454k       | 48.3x faster  |
+| cron-parser   | ~165k       | 132.8x faster |
+| croner        | ~141k       | 155.6x faster |
+| cron-validate | ~929k       | 23.6x faster  |
 
 ### Parsing
 
 | Library       | Avg ops/sec | vs cron-fast  |
 | ------------- | ----------- | ------------- |
-| **cron-fast** | ~21171k     | baseline      |
-| cron-schedule | ~495k       | 42.8x faster  |
-| cron-parser   | ~154k       | 137.0x faster |
-| croner        | ~145k       | 146.3x faster |
-| cron-validate | ~1273k      | 16.6x faster  |
+| **cron-fast** | ~22 909k    | baseline      |
+| cron-schedule | ~468k       | 49.0x faster  |
+| cron-parser   | ~154k       | 148.4x faster |
+| croner        | ~153k       | 150.1x faster |
+| cron-validate | ~1 286k     | 17.8x faster  |
 
 Run benchmarks yourself: `pnpm bench:bun`
 
@@ -72,55 +72,55 @@ Run benchmarks yourself: `pnpm bench:bun`
 
 | Test Case    | cron-fast | cron-schedule | cron-parser |  croner |
 | ------------ | --------: | ------------: | ----------: | ------: |
-| * * * * *    |   ~11765k |       ~218k ✓ |      ~39k ✓ | ~104k ✓ |
-| 0 0 1 * *    |    ~7556k |       ~594k ✓ |      ~24k ✓ | ~113k ✓ |
-| 0 12 31 * *  |    ~7323k |       ~541k ✓ |      ~10k ✓ | ~105k ✓ |
-| */15 * * * * |    ~6921k |       ~301k ✓ |      ~79k ✓ | ~115k ✓ |
-| 0 9 * * *    |    ~6971k |       ~389k ✓ |      ~59k ✓ | ~123k ✓ |
-| 0 9 15 * 1   |    ~3739k |       ~598k ✓ |      ~54k ✓ |  ~97k ✓ |
-| 0 9 * * 1-5  |    ~5313k |       ~354k ✓ |      ~64k ✓ |  ~84k ✓ |
+| * * * * *    |  ~11 337k |       ~146k ✓ |      ~39k ✓ | ~106k ✓ |
+| 0 0 1 * *    |   ~7 672k |       ~373k ✓ |      ~25k ✓ | ~116k ✓ |
+| 0 12 31 * *  |   ~7 213k |       ~380k ✓ |      ~10k ✓ | ~108k ✓ |
+| */15 * * * * |   ~7 106k |       ~191k ✓ |      ~82k ✓ | ~116k ✓ |
+| 0 9 * * *    |   ~7 987k |       ~284k ✓ |      ~64k ✓ | ~124k ✓ |
+| 0 9 15 * 1   |   ~5 184k |       ~393k ✓ |      ~55k ✓ |  ~96k ✓ |
+| 0 9 * * 1-5  |   ~6 572k |       ~267k ✓ |      ~66k ✓ |  ~85k ✓ |
 
 ✓ = cron-fast is faster (≥10% faster) | ✗ = cron-fast is slower (≥10% slower)
 
 ### Next Execution - Latency (mean / p99)
 
-| Test Case    |       cron-fast |       cron-schedule |             cron-parser |                croner |
-| ------------ | --------------: | ------------------: | ----------------------: | --------------------: |
-| * * * * *    |  85 ns / 154 ns | 4,591 ns / 4,750 ns |   25,651 ns / 49,666 ns |  9,579 ns / 18,458 ns |
-| 0 0 1 * *    | 132 ns / 222 ns | 1,685 ns / 1,902 ns |   41,900 ns / 66,750 ns |   8,814 ns / 9,631 ns |
-| 0 12 31 * *  | 137 ns / 229 ns | 1,849 ns / 1,997 ns | 100,784 ns / 159,667 ns |   9,513 ns / 9,744 ns |
-| */15 * * * * | 144 ns / 240 ns | 3,325 ns / 3,486 ns |   12,697 ns / 12,851 ns |   8,680 ns / 9,240 ns |
-| 0 9 * * *    | 143 ns / 228 ns | 2,574 ns / 2,693 ns |   16,812 ns / 16,961 ns |   8,153 ns / 8,310 ns |
-| 0 9 15 * 1   | 267 ns / 361 ns | 1,672 ns / 1,831 ns |   18,596 ns / 18,892 ns | 10,361 ns / 11,066 ns |
-| 0 9 * * 1-5  | 188 ns / 261 ns | 2,821 ns / 2,980 ns |   15,716 ns / 15,932 ns | 11,941 ns / 12,283 ns |
+| Test Case    |       cron-fast |        cron-schedule |            cron-parser |                croner |
+| ------------ | --------------: | -------------------: | ---------------------: | --------------------: |
+| * * * * *    |  88 ns / 171 ns | 6 840 ns / 10 875 ns |  25 463 ns / 50 000 ns |  9 425 ns / 17 708 ns |
+| 0 0 1 * *    | 130 ns / 217 ns |  2 684 ns / 2 893 ns |  40 714 ns / 54 916 ns |   8 601 ns / 9 311 ns |
+| 0 12 31 * *  | 139 ns / 221 ns |  2 629 ns / 2 798 ns | 96 837 ns / 153 250 ns |   9 301 ns / 9 546 ns |
+| */15 * * * * | 141 ns / 229 ns |  5 239 ns / 5 457 ns |  12 167 ns / 12 449 ns |   8 600 ns / 9 042 ns |
+| 0 9 * * *    | 125 ns / 209 ns |  3 519 ns / 3 725 ns |  15 673 ns / 15 925 ns |   8 072 ns / 8 471 ns |
+| 0 9 15 * 1   | 193 ns / 279 ns |  2 545 ns / 2 772 ns |  18 300 ns / 19 216 ns | 10 420 ns / 11 005 ns |
+| 0 9 * * 1-5  | 152 ns / 214 ns |  3 743 ns / 3 939 ns |  15 049 ns / 15 536 ns | 11 733 ns / 11 911 ns |
 
 ### Next 100 Runs - Throughput (ops/sec)
 
 | Test Case   | cron-fast | cron-schedule | cron-parser | croner |
 | ----------- | --------: | ------------: | ----------: | -----: |
-| * * * * *   |     ~231k |        ~32k ✓ |       ~2k ✓ |  ~5k ✓ |
-| 0 9 * * 1-5 |      ~57k |        ~19k ✓ |       ~1k ✓ |  ~1k ✓ |
+| * * * * *   |     ~212k |         ~5k ✓ |       ~2k ✓ |  ~5k ✓ |
+| 0 9 * * 1-5 |      ~84k |         ~8k ✓ |       ~1k ✓ |  ~1k ✓ |
 
 ✓ = cron-fast is faster (≥10% faster) | ✗ = cron-fast is slower (≥10% slower)
 
 ### Next 100 Runs - Latency (mean / p99)
 
-| Test Case   |             cron-fast |         cron-schedule |                 cron-parser |                  croner |
-| ----------- | --------------------: | --------------------: | --------------------------: | ----------------------: |
-| * * * * *   |   4,338 ns / 4,514 ns | 31,031 ns / 31,155 ns |     450,213 ns / 616,583 ns | 193,927 ns / 255,167 ns |
-| 0 9 * * 1-5 | 17,457 ns / 18,403 ns | 51,613 ns / 51,940 ns | 1,482,671 ns / 2,167,000 ns | 746,435 ns / 864,042 ns |
+| Test Case   |             cron-fast |           cron-schedule |                 cron-parser |                  croner |
+| ----------- | --------------------: | ----------------------: | --------------------------: | ----------------------: |
+| * * * * *   |   4 707 ns / 4 944 ns | 209 861 ns / 295 125 ns |     432 870 ns / 593 167 ns | 190 921 ns / 241 792 ns |
+| 0 9 * * 1-5 | 11 875 ns / 12 127 ns | 120 015 ns / 138 125 ns | 1 453 694 ns / 2 089 375 ns | 735 610 ns / 873 250 ns |
 
 ### Previous Execution - Throughput (ops/sec)
 
 | Test Case    | cron-fast | cron-schedule | cron-parser |  croner |
 | ------------ | --------: | ------------: | ----------: | ------: |
-| * * * * *    |    ~9872k |       ~211k ✓ |      ~44k ✓ | ~114k ✓ |
-| 0 0 1 * *    |    ~4885k |       ~570k ✓ |      ~12k ✓ | ~104k ✓ |
-| 0 12 31 * *  |    ~6409k |       ~568k ✓ |      ~11k ✓ | ~104k ✓ |
-| */15 * * * * |    ~5982k |       ~299k ✓ |      ~79k ✓ | ~115k ✓ |
-| 0 9 * * *    |    ~6759k |       ~395k ✓ |      ~66k ✓ | ~115k ✓ |
-| 0 9 15 * 1   |    ~6647k |       ~650k ✓ |      ~95k ✓ | ~111k ✓ |
-| 0 9 * * 1-5  |    ~5675k |       ~375k ✓ |      ~73k ✓ |  ~91k ✓ |
+| * * * * *    |   ~9 808k |       ~146k ✓ |      ~45k ✓ | ~116k ✓ |
+| 0 0 1 * *    |   ~7 386k |       ~279k ✓ |      ~12k ✓ | ~111k ✓ |
+| 0 12 31 * *  |   ~6 724k |       ~292k ✓ |      ~12k ✓ | ~101k ✓ |
+| */15 * * * * |   ~6 119k |       ~194k ✓ |      ~60k ✓ | ~116k ✓ |
+| 0 9 * * *    |   ~7 223k |       ~230k ✓ |      ~67k ✓ | ~112k ✓ |
+| 0 9 15 * 1   |   ~7 070k |       ~299k ✓ |      ~95k ✓ | ~108k ✓ |
+| 0 9 * * 1-5  |   ~6 312k |       ~227k ✓ |      ~74k ✓ |  ~91k ✓ |
 
 ✓ = cron-fast is faster (≥10% faster) | ✗ = cron-fast is slower (≥10% slower)
 
@@ -128,51 +128,51 @@ Run benchmarks yourself: `pnpm bench:bun`
 
 | Test Case    |       cron-fast |       cron-schedule |            cron-parser |                croner |
 | ------------ | --------------: | ------------------: | ---------------------: | --------------------: |
-| * * * * *    | 101 ns / 127 ns | 4,729 ns / 5,034 ns |  22,876 ns / 23,643 ns |   8,737 ns / 9,349 ns |
-| 0 0 1 * *    | 205 ns / 666 ns | 1,753 ns / 1,918 ns | 86,414 ns / 141,125 ns |  9,606 ns / 10,724 ns |
-| 0 12 31 * *  | 156 ns / 207 ns | 1,762 ns / 1,909 ns | 88,640 ns / 140,292 ns |  9,644 ns / 10,764 ns |
-| */15 * * * * | 167 ns / 193 ns | 3,347 ns / 3,499 ns |  12,707 ns / 12,797 ns |   8,720 ns / 9,218 ns |
-| 0 9 * * *    | 148 ns / 207 ns | 2,529 ns / 2,647 ns |  15,179 ns / 15,438 ns |   8,733 ns / 9,367 ns |
-| 0 9 15 * 1   | 150 ns / 187 ns | 1,538 ns / 1,645 ns |  10,576 ns / 10,659 ns |   9,032 ns / 9,855 ns |
-| 0 9 * * 1-5  | 176 ns / 218 ns | 2,667 ns / 2,842 ns |  13,654 ns / 13,760 ns | 11,019 ns / 11,826 ns |
+| * * * * *    | 102 ns / 135 ns | 6 864 ns / 7 141 ns |  22 283 ns / 22 781 ns |   8 612 ns / 9 474 ns |
+| 0 0 1 * *    | 135 ns / 175 ns | 3 578 ns / 3 783 ns | 84 176 ns / 112 916 ns |   9 048 ns / 9 458 ns |
+| 0 12 31 * *  | 149 ns / 189 ns | 3 426 ns / 3 594 ns | 85 858 ns / 116 958 ns |  9 877 ns / 10 746 ns |
+| */15 * * * * | 163 ns / 206 ns | 5 157 ns / 5 323 ns |  16 719 ns / 16 910 ns |   8 628 ns / 9 329 ns |
+| 0 9 * * *    | 138 ns / 176 ns | 4 354 ns / 4 587 ns |  14 824 ns / 15 153 ns |  8 890 ns / 10 079 ns |
+| 0 9 15 * 1   | 141 ns / 175 ns | 3 340 ns / 3 588 ns |  10 563 ns / 10 923 ns |  9 268 ns / 10 570 ns |
+| 0 9 * * 1-5  | 158 ns / 193 ns | 4 397 ns / 4 560 ns |  13 458 ns / 13 527 ns | 10 965 ns / 11 761 ns |
 
 ### Validation - Throughput (ops/sec)
 
 | Test Case    | cron-fast | cron-schedule | cron-parser |  croner | cron-validate |
 | ------------ | --------: | ------------: | ----------: | ------: | ------------: |
-| * * * * *    |   ~26768k |       ~227k ✓ |      ~58k ✓ | ~151k ✓ |      ~1194k ✓ |
-| 0 0 1 * *    |   ~23623k |       ~641k ✓ |     ~192k ✓ | ~154k ✓ |      ~1279k ✓ |
-| 0 12 31 * *  |   ~21047k |       ~655k ✓ |     ~195k ✓ | ~151k ✓ |      ~1248k ✓ |
-| */15 * * * * |   ~16095k |       ~328k ✓ |     ~100k ✓ | ~155k ✓ |      ~1327k ✓ |
-| 0 9 * * *    |   ~25480k |       ~420k ✓ |     ~133k ✓ | ~157k ✓ |      ~1308k ✓ |
-| 0 9 15 * 1   |   ~21424k |       ~763k ✓ |     ~248k ✓ | ~153k ✓ |      ~1250k ✓ |
-| 0 9 * * 1-5  |   ~14262k |       ~414k ✓ |     ~142k ✓ | ~129k ✓ |      ~1274k ✓ |
+| * * * * *    |  ~28 579k |       ~224k ✓ |      ~60k ✓ | ~162k ✓ |     ~1 245k ✓ |
+| 0 0 1 * *    |  ~28 038k |       ~615k ✓ |     ~194k ✓ | ~155k ✓ |     ~1 307k ✓ |
+| 0 12 31 * *  |  ~23 497k |       ~620k ✓ |     ~202k ✓ | ~152k ✓ |     ~1 272k ✓ |
+| */15 * * * * |  ~16 367k |       ~323k ✓ |     ~101k ✓ | ~151k ✓ |     ~1 356k ✓ |
+| 0 9 * * *    |  ~28 682k |       ~408k ✓ |     ~136k ✓ | ~158k ✓ |     ~1 330k ✓ |
+| 0 9 15 * 1   |  ~24 684k |       ~726k ✓ |     ~246k ✓ | ~155k ✓ |     ~1 282k ✓ |
+| 0 9 * * 1-5  |  ~15 638k |       ~408k ✓ |     ~146k ✓ |  ~95k ✓ |     ~1 287k ✓ |
 
 ✓ = cron-fast is faster (≥10% faster) | ✗ = cron-fast is slower (≥10% slower)
 
 ### Validation - Latency (mean / p99)
 
-| Test Case    |     cron-fast |       cron-schedule |           cron-parser |              croner |   cron-validate |
-| ------------ | ------------: | ------------------: | --------------------: | ------------------: | --------------: |
-| * * * * *    | 37 ns / 50 ns | 4,398 ns / 4,565 ns | 17,327 ns / 17,563 ns | 6,605 ns / 7,937 ns | 837 ns / 960 ns |
-| 0 0 1 * *    | 42 ns / 54 ns | 1,559 ns / 1,708 ns |   5,202 ns / 5,392 ns | 6,493 ns / 6,778 ns | 782 ns / 887 ns |
-| 0 12 31 * *  | 48 ns / 60 ns | 1,526 ns / 1,647 ns |   5,132 ns / 5,276 ns | 6,619 ns / 7,298 ns | 802 ns / 907 ns |
-| */15 * * * * | 62 ns / 76 ns | 3,050 ns / 3,142 ns | 10,031 ns / 10,118 ns | 6,471 ns / 6,917 ns | 754 ns / 873 ns |
-| 0 9 * * *    | 39 ns / 49 ns | 2,383 ns / 2,542 ns |   7,532 ns / 7,714 ns | 6,361 ns / 6,643 ns | 765 ns / 874 ns |
-| 0 9 15 * 1   | 47 ns / 61 ns | 1,311 ns / 1,428 ns |   4,027 ns / 4,176 ns | 6,546 ns / 6,940 ns | 800 ns / 905 ns |
-| 0 9 * * 1-5  | 70 ns / 87 ns | 2,417 ns / 2,585 ns |   7,059 ns / 7,176 ns | 7,778 ns / 9,179 ns | 785 ns / 898 ns |
+| Test Case    |     cron-fast |       cron-schedule |           cron-parser |                croner |   cron-validate |
+| ------------ | ------------: | ------------------: | --------------------: | --------------------: | --------------: |
+| * * * * *    | 35 ns / 48 ns | 4 469 ns / 4 659 ns | 16 748 ns / 17 040 ns |   6 184 ns / 7 031 ns | 803 ns / 903 ns |
+| 0 0 1 * *    | 36 ns / 41 ns | 1 627 ns / 1 899 ns |   5 152 ns / 5 273 ns |   6 435 ns / 7 268 ns | 765 ns / 867 ns |
+| 0 12 31 * *  | 43 ns / 57 ns | 1 614 ns / 1 895 ns |   4 947 ns / 5 147 ns |   6 579 ns / 7 995 ns | 786 ns / 891 ns |
+| */15 * * * * | 61 ns / 72 ns | 3 100 ns / 3 299 ns |  9 878 ns / 10 123 ns |   6 603 ns / 8 197 ns | 738 ns / 854 ns |
+| 0 9 * * *    | 35 ns / 48 ns | 2 448 ns / 2 786 ns |   7 363 ns / 7 581 ns |   6 346 ns / 7 177 ns | 752 ns / 845 ns |
+| 0 9 15 * 1   | 41 ns / 54 ns | 1 378 ns / 1 687 ns |   4 071 ns / 4 253 ns |   6 468 ns / 7 312 ns | 780 ns / 895 ns |
+| 0 9 * * 1-5  | 64 ns / 79 ns | 2 450 ns / 2 684 ns |   6 857 ns / 6 974 ns | 10 521 ns / 14 960 ns | 777 ns / 875 ns |
 
 ### Parsing - Throughput (ops/sec)
 
 | Test Case    | cron-fast | cron-schedule | cron-parser |  croner | cron-validate |
 | ------------ | --------: | ------------: | ----------: | ------: | ------------: |
-| * * * * *    |   ~26810k |       ~232k ✓ |      ~59k ✓ | ~155k ✓ |      ~1239k ✓ |
-| 0 0 1 * *    |   ~22846k |       ~655k ✓ |     ~204k ✓ | ~147k ✓ |      ~1312k ✓ |
-| 0 12 31 * *  |   ~20941k |       ~652k ✓ |     ~201k ✓ | ~144k ✓ |      ~1262k ✓ |
-| */15 * * * * |   ~16045k |       ~328k ✓ |      ~99k ✓ | ~148k ✓ |      ~1312k ✓ |
-| 0 9 * * *    |   ~25554k |       ~424k ✓ |     ~132k ✓ | ~147k ✓ |      ~1271k ✓ |
-| 0 9 15 * 1   |   ~21559k |       ~760k ✓ |     ~247k ✓ | ~145k ✓ |      ~1268k ✓ |
-| 0 9 * * 1-5  |   ~14439k |       ~417k ✓ |     ~141k ✓ | ~127k ✓ |      ~1246k ✓ |
+| * * * * *    |  ~26 894k |       ~226k ✓ |      ~59k ✓ | ~158k ✓ |     ~1 237k ✓ |
+| 0 0 1 * *    |  ~25 600k |       ~621k ✓ |     ~204k ✓ | ~157k ✓ |     ~1 329k ✓ |
+| 0 12 31 * *  |  ~23 775k |       ~611k ✓ |     ~201k ✓ | ~158k ✓ |     ~1 290k ✓ |
+| */15 * * * * |  ~16 206k |       ~326k ✓ |     ~102k ✓ | ~158k ✓ |     ~1 357k ✓ |
+| 0 9 * * *    |  ~27 448k |       ~385k ✓ |     ~132k ✓ | ~159k ✓ |     ~1 215k ✓ |
+| 0 9 15 * 1   |  ~24 868k |       ~697k ✓ |     ~241k ✓ | ~151k ✓ |     ~1 285k ✓ |
+| 0 9 * * 1-5  |  ~15 570k |       ~408k ✓ |     ~142k ✓ | ~128k ✓ |     ~1 287k ✓ |
 
 ✓ = cron-fast is faster (≥10% faster) | ✗ = cron-fast is slower (≥10% slower)
 
@@ -180,24 +180,24 @@ Run benchmarks yourself: `pnpm bench:bun`
 
 | Test Case    |     cron-fast |       cron-schedule |           cron-parser |              croner |   cron-validate |
 | ------------ | ------------: | ------------------: | --------------------: | ------------------: | --------------: |
-| * * * * *    | 37 ns / 47 ns | 4,319 ns / 4,522 ns | 17,075 ns / 17,299 ns | 6,439 ns / 7,655 ns | 807 ns / 905 ns |
-| 0 0 1 * *    | 44 ns / 56 ns | 1,528 ns / 1,651 ns |   4,905 ns / 5,135 ns | 6,810 ns / 8,641 ns | 762 ns / 866 ns |
-| 0 12 31 * *  | 48 ns / 66 ns | 1,535 ns / 1,640 ns |   4,969 ns / 5,103 ns | 6,930 ns / 8,711 ns | 792 ns / 913 ns |
-| */15 * * * * | 62 ns / 76 ns | 3,051 ns / 3,196 ns | 10,139 ns / 10,240 ns | 6,751 ns / 8,549 ns | 762 ns / 878 ns |
-| 0 9 * * *    | 39 ns / 49 ns | 2,360 ns / 2,495 ns |   7,574 ns / 7,711 ns | 6,802 ns / 8,430 ns | 787 ns / 892 ns |
-| 0 9 15 * 1   | 46 ns / 60 ns | 1,316 ns / 1,465 ns |   4,056 ns / 4,211 ns | 6,901 ns / 8,531 ns | 789 ns / 888 ns |
-| 0 9 * * 1-5  | 69 ns / 83 ns | 2,399 ns / 2,542 ns |   7,117 ns / 7,262 ns | 7,895 ns / 9,290 ns | 802 ns / 917 ns |
+| * * * * *    | 37 ns / 62 ns | 4 419 ns / 4 667 ns | 16 830 ns / 17 081 ns | 6 316 ns / 7 328 ns | 808 ns / 908 ns |
+| 0 0 1 * *    | 39 ns / 50 ns | 1 611 ns / 1 899 ns |   4 912 ns / 5 040 ns | 6 363 ns / 6 630 ns | 752 ns / 852 ns |
+| 0 12 31 * *  | 42 ns / 49 ns | 1 637 ns / 1 967 ns |   4 984 ns / 5 413 ns | 6 346 ns / 6 582 ns | 775 ns / 862 ns |
+| */15 * * * * | 62 ns / 80 ns | 3 071 ns / 3 275 ns |   9 798 ns / 9 883 ns | 6 317 ns / 7 658 ns | 737 ns / 835 ns |
+| 0 9 * * *    | 36 ns / 85 ns | 2 598 ns / 2 904 ns |   7 581 ns / 7 770 ns | 6 301 ns / 6 971 ns | 823 ns / 963 ns |
+| 0 9 15 * 1   | 40 ns / 45 ns | 1 434 ns / 1 805 ns |   4 156 ns / 4 377 ns | 6 622 ns / 7 414 ns | 778 ns / 888 ns |
+| 0 9 * * 1-5  | 64 ns / 80 ns | 2 450 ns / 2 695 ns |   7 041 ns / 7 227 ns | 7 842 ns / 9 139 ns | 777 ns / 886 ns |
 
 ### Validation Varied Inputs - Throughput (ops/sec)
 
 | Test Case | cron-fast | cron-schedule | cron-parser |  croner | cron-validate |
 | --------- | --------: | ------------: | ----------: | ------: | ------------: |
-| varied    |   ~18733k |       ~460k ✓ |     ~161k ✓ | ~135k ✓ |       ~897k ✓ |
+| varied    |  ~21 948k |       ~454k ✓ |     ~165k ✓ | ~141k ✓ |       ~929k ✓ |
 
 ✓ = cron-fast is faster (≥10% faster) | ✗ = cron-fast is slower (≥10% slower)
 
 ### Validation Varied Inputs - Latency (mean / p99)
 
-| Test Case |      cron-fast |       cron-schedule |          cron-parser |               croner |       cron-validate |
-| --------- | -------------: | ------------------: | -------------------: | -------------------: | ------------------: |
-| varied    | 53 ns / 135 ns | 2,175 ns / 5,708 ns | 6,215 ns / 13,875 ns | 7,395 ns / 15,750 ns | 1,115 ns / 3,708 ns |
+| Test Case |     cron-fast |       cron-schedule |          cron-parser |               croner |       cron-validate |
+| --------- | ------------: | ------------------: | -------------------: | -------------------: | ------------------: |
+| varied    | 46 ns / 77 ns | 2 202 ns / 5 250 ns | 6 049 ns / 11 584 ns | 7 089 ns / 15 333 ns | 1 077 ns / 3 500 ns |

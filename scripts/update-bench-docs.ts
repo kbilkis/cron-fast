@@ -146,16 +146,21 @@ function calcAvg(results: NormalizedResult[], category: Category, library: strin
   return Math.round(filtered.reduce((sum, r) => sum + r.opsPerSecond, 0) / filtered.length);
 }
 
+function formatInt(n: number): string {
+  // NBSP, not " ": a table cell must not wrap inside the number.
+  return Math.round(n).toLocaleString("en-US").replace(/,/g, "\u00A0");
+}
+
 function formatOps(n: number): string {
-  return `~${Math.round(n / 1000)}k`;
+  return `~${formatInt(n / 1000)}k`;
 }
 
 function formatNs(ns: number): string {
-  return `${Math.round(ns).toLocaleString("en-US")} ns`;
+  return `${formatInt(ns)} ns`;
 }
 
 function formatReadmeOps(n: number): string {
-  return `${Math.round(n / 1000)}k ops/s`;
+  return `${formatInt(n / 1000)}k ops/s`;
 }
 
 function calcSpeedup(cronFastAvg: number, libAvg: number): string {

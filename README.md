@@ -10,7 +10,7 @@
 [![npm bundle size](https://deno.bundlejs.com/badge?q=cron-fast)](https://bundlejs.com/?q=cron-fast)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**10x+ faster than the alternatives. 4KB gzipped. Zero dependencies.**
+**10x+ faster than the alternatives. 5KB gzipped. Zero dependencies.**
 
 Fast and tiny JavaScript/TypeScript cron parser with timezone support. Works everywhere: Node.js, Deno, Bun, Cloudflare Workers, and browsers.
 
@@ -38,16 +38,16 @@ Fast and tiny JavaScript/TypeScript cron parser with timezone support. Works eve
 
 cron-fast is designed for speed and efficiency. Here's how it compares to popular alternatives:
 
-> Tested with cron-fast v3.15.0, croner v11.0.1, cron-parser v5.10.6, cron-schedule v6.0.0 on Node.js v24.19.0
+> Tested with cron-fast v3.16.0, croner v11.0.1, cron-parser v5.10.7, cron-schedule v8.0.1 on Node.js v24.19.0
 
-| Operation           | cron-fast        | cron-schedule | cron-parser | croner    |
-| ------------------- | ---------------- | ------------- | ----------- | --------- |
-| Next run            | **5455k ops/s**  | 345k ops/s    | 40k ops/s   | 65k ops/s |
-| Next 100 runs       | **113k ops/s**   | 16k ops/s     | 1k ops/s    | 2k ops/s  |
-| Previous run        | **5374k ops/s**  | 371k ops/s    | 45k ops/s   | 69k ops/s |
-| Validation          | **16828k ops/s** | 477k ops/s    | 107k ops/s  | 98k ops/s |
-| Validation (varied) | **17078k ops/s** | 535k ops/s    | 134k ops/s  | 97k ops/s |
-| Parsing             | **16009k ops/s** | 476k ops/s    | 106k ops/s  | 99k ops/s |
+| Operation           | cron-fast         | cron-schedule | cron-parser | croner    |
+| ------------------- | ----------------- | ------------- | ----------- | --------- |
+| Next run            | **6 126k ops/s**  | 238k ops/s    | 40k ops/s   | 64k ops/s |
+| Next 100 runs       | **124k ops/s**    | 5k ops/s      | 1k ops/s    | 2k ops/s  |
+| Previous run        | **5 735k ops/s**  | 186k ops/s    | 42k ops/s   | 68k ops/s |
+| Validation          | **16 439k ops/s** | 438k ops/s    | 104k ops/s  | 97k ops/s |
+| Validation (varied) | **16 798k ops/s** | 468k ops/s    | 129k ops/s  | 97k ops/s |
+| Parsing             | **16 672k ops/s** | 438k ops/s    | 104k ops/s  | 96k ops/s |
 
 See [detailed benchmarks](docs/benchmark-comparison.md) (including Deno and Bun runtimes) for more information.
 
@@ -217,20 +217,20 @@ nextRun("0 9 * * *", { from: utc }).getTime() === nextRun("0 9 * * *", { from: e
 
 ## Bundle Size
 
-cron-fast is extremely lightweight and fully tree-shakeable. Here are the actual bundle sizes for different import scenarios (tested with v3.15.0):
+cron-fast is extremely lightweight and fully tree-shakeable. Here are the actual bundle sizes for different import scenarios (tested with v3.16.0):
 
 | Import                                                 | Raw      | Minified | Gzipped     |
 | ------------------------------------------------------ | -------- | -------- | ----------- |
-| `Full bundle (all exports)                           ` | 29.88 KB | 12.80 KB | **4.80 KB** |
-| `nextRun only                                        ` | 20.62 KB | 8.52 KB  | **3.28 KB** |
-| `previousRun only                                    ` | 19.34 KB | 7.86 KB  | **3.12 KB** |
-| `nextRuns only                                       ` | 21.22 KB | 8.77 KB  | **3.37 KB** |
-| `isValid only                                        ` | 10.48 KB | 3.94 KB  | **1.65 KB** |
-| `parse only                                          ` | 10.37 KB | 3.89 KB  | **1.62 KB** |
-| `describe only                                       ` | 17.67 KB | 7.30 KB  | **2.84 KB** |
-| `isMatch only                                        ` | 12.15 KB | 4.80 KB  | **2.00 KB** |
-| `Validation only (isValid + parse)                   ` | 10.49 KB | 3.94 KB  | **1.65 KB** |
-| `Scheduling only (nextRun + previousRun + nextRuns)  ` | 21.84 KB | 9.01 KB  | **3.44 KB** |
+| `Full bundle (all exports)                           ` | 31.60 KB | 13.71 KB | **5.15 KB** |
+| `nextRun only                                        ` | 22.34 KB | 9.43 KB  | **3.63 KB** |
+| `previousRun only                                    ` | 21.06 KB | 8.77 KB  | **3.44 KB** |
+| `nextRuns only                                       ` | 22.94 KB | 9.68 KB  | **3.72 KB** |
+| `isValid only                                        ` | 10.34 KB | 3.68 KB  | **1.60 KB** |
+| `parse only                                          ` | 10.23 KB | 3.63 KB  | **1.57 KB** |
+| `describe only                                       ` | 17.53 KB | 7.05 KB  | **2.79 KB** |
+| `isMatch only                                        ` | 12.01 KB | 4.54 KB  | **1.95 KB** |
+| `Validation only (isValid + parse)                   ` | 10.35 KB | 3.68 KB  | **1.60 KB** |
+| `Scheduling only (nextRun + previousRun + nextRuns)  ` | 23.56 KB | 9.92 KB  | **3.79 KB** |
 
 Import only what you need:
 

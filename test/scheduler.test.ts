@@ -645,6 +645,21 @@ describe("scheduler", () => {
 
         expect(prev.toISOString()).toBe("2026-05-31T00:00:00.000Z");
       });
+
+      it("should not skip a 31-day month when day 31 is not allowed", () => {
+        // December has 31 days; the previous match is still December 15, not November 15
+        const from = new Date("2026-01-10T00:00:00Z");
+        const prev = previousRun("0 0 15 * *", { from });
+
+        expect(prev.toISOString()).toBe("2025-12-15T00:00:00.000Z");
+      });
+
+      it("should not recurse forever when every earlier allowed month has 31 days", () => {
+        const from = new Date("2027-02-03T00:00:00Z");
+        const prev = previousRun("0 0 15 1 *", { from });
+
+        expect(prev.toISOString()).toBe("2027-01-15T00:00:00.000Z");
+      });
     });
 
     describe("isMatch with specific months", () => {
@@ -1518,6 +1533,13 @@ describe("scheduler", () => {
         const from = new Date("2026-03-15T10:35:00Z");
         const prev = previousRun("0,15,30 10 * * *", { from });
         expect(prev.getUTCMinutes()).toBe(30);
+        expect(prev.getUTCHours()).toBe(10);
+      });
+
+      it("should fall back below minute 30 for prev direction", () => {
+        const from = new Date("2026-03-15T10:40:30Z");
+        const prev = previousRun("0,45 10 * * *", { from });
+        expect(prev.getUTCMinutes()).toBe(0);
         expect(prev.getUTCHours()).toBe(10);
       });
     });

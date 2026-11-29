@@ -1,15 +1,46 @@
 import type { ParsedCron, CronOptions } from "./types.js";
 import { parse } from "./parser.js";
-import { matches, findNext, findPrevious, getDaysInMonth } from "./matcher.js";
+import { matches, getDaysInMonth } from "./matcher.js";
 import { convertToTimezone, convertFromTimezone } from "./timezone.js";
 
 const MAX_ITERATIONS = 1000;
 
 type Direction = "next" | "prev";
 
-/** Directional lookup: first value >= target (next) or last value <= target (prev). */
-function find(values: number[], target: number, next: boolean): number | null {
-  return next ? findNext(values, target) : findPrevious(values, target);
+/** Lowest allowed value >= t in `mask`, or null. */
+function maskNext(mask: number, t: number): number | null {
+  if (t > 31) return null; // beyond every bit (e.g. day 32); 1<<32 would wrap
+  const m = mask & ~((1 << t) - 1);
+  return m === 0 ? null : 31 - Math.clz32(m & -m);
+}
+
+/** Highest allowed value <= t in `mask`, or null. t must be <= 30. */
+function maskPrev(mask: number, t: number): number | null {
+  const m = mask & ((1 << (t + 1)) - 1);
+  return m === 0 ? null : 31 - Math.clz32(m);
+}
+
+/** Highest allowed day <= t; t=31 would overflow maskPrev's 1<<(t+1). */
+function maskPrevDay(mask: number, t: number): number | null {
+  if (t >= 31) return (mask >>> 31) & 1 ? 31 : maskPrev(mask, 30);
+  return maskPrev(mask, t);
+}
+
+/** findNext/findPrevious over the two-word minute mask. */
+function minuteNext(st: St, t: number, next: boolean): number | null {
+  if (next) {
+    if (t < 30) {
+      const v = maskNext(st.mLo, t);
+      if (v !== null) return v;
+    }
+    const v = maskNext(st.mHi, t < 30 ? 0 : t - 30);
+    return v === null ? null : v + 30;
+  }
+  if (t >= 30) {
+    const v = maskPrev(st.mHi, t - 30);
+    if (v !== null) return v + 30;
+  }
+  return maskPrev(st.mLo, t < 30 ? t : 29);
 }
 
 /** Local-wall minus UTC offset in minutes at `instant` for `tz`. */
@@ -111,8 +142,22 @@ function findMatchMs(
   expression?: string,
 ): Date {
   const next = dir === "next";
-  const st: St = { year: 0, month: 0, day: 0, hour: 0, minute: 0 };
+  const st: St = {
+    year: 0,
+    month: 0,
+    day: 0,
+    hour: 0,
+    minute: 0,
+    weekday: 0,
+    mLo: 0,
+    mHi: 0,
+    hourMask: 0,
+    dayMask: 0,
+    monthMask: 0,
+    weekdayMask: 0,
+  };
   stFromMs(st, startMs);
+  buildMasks(parsed, st);
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
     if (intMatches(parsed, st)) {
@@ -147,6 +192,56 @@ interface St {
   day: number;
   hour: number;
   minute: number;
+  weekday: number; // maintained alongside day — replaces per-iteration weekdayOf()
+  // Bitmask mirrors of the parsed fields (bit v = value v allowed); minute is
+  // split into two 30-bit words. Wildcards get full-range constants.
+  mLo: number;
+  mHi: number;
+  hourMask: number;
+  dayMask: number;
+  monthMask: number;
+  weekdayMask: number;
+}
+
+function buildMasks(parsed: ParsedCron, st: St): void {
+  if (parsed.minuteIsWildcard) {
+    st.mLo = 0x3fffffff;
+    st.mHi = 0x3fffffff;
+  } else {
+    let lo = 0;
+    let hi = 0;
+    for (let i = 0; i < parsed.minute.length; i++) {
+      const v = parsed.minute[i];
+      if (v < 30) lo |= 1 << v;
+      else hi |= 1 << (v - 30);
+    }
+    st.mLo = lo;
+    st.mHi = hi;
+  }
+  if (parsed.hourIsWildcard) st.hourMask = 0xffffff;
+  else {
+    let m = 0;
+    for (let i = 0; i < parsed.hour.length; i++) m |= 1 << parsed.hour[i];
+    st.hourMask = m;
+  }
+  if (parsed.dayIsWildcard) st.dayMask = 0xfffffffe; // bits 1..31 (sign bit = day 31)
+  else {
+    let m = 0;
+    for (let i = 0; i < parsed.day.length; i++) m |= 1 << parsed.day[i];
+    st.dayMask = m;
+  }
+  if (parsed.monthIsWildcard) st.monthMask = 0xfff;
+  else {
+    let m = 0;
+    for (let i = 0; i < parsed.month.length; i++) m |= 1 << parsed.month[i];
+    st.monthMask = m;
+  }
+  if (parsed.weekdayIsWildcard) st.weekdayMask = 0x7f;
+  else {
+    let m = 0;
+    for (let i = 0; i < parsed.weekday.length; i++) m |= 1 << parsed.weekday[i];
+    st.weekdayMask = m;
+  }
 }
 
 /** Decompose epoch-ms into civil fields (Hinnant civil_from_days); avoids Date API. */
@@ -163,51 +258,44 @@ function stFromMs(st: St, ms: number): void {
   st.year = yoe + era * 400 + (m <= 2 ? 1 : 0);
   st.month = m - 1;
   st.day = day;
+  st.weekday = ((days % 7) + 11) % 7; // 1970-01-01 was a Thursday (=4)
   const rem = ms - days * 86400000;
   st.hour = (rem / 3600000) | 0;
   st.minute = ((rem / 60000) | 0) % 60;
 }
 
-/** Weekday (0=Sun..6=Sat) from civil date via Howard Hinnant's days_from_civil. */
-function weekdayOf(year: number, month: number, day: number): number {
-  return ((daysFromCivil(year, month, day) % 7) + 4 + 7) % 7;
-}
-
-/** Match check on integer fields; wildcard fields skip the .includes scan. */
-function intMatches(
-  parsed: ParsedCron,
-  st: { year: number; month: number; day: number; hour: number; minute: number },
-): boolean {
-  if (!(parsed.minuteIsWildcard || parsed.minute.includes(st.minute))) return false;
-  if (!(parsed.hourIsWildcard || parsed.hour.includes(st.hour))) return false;
-  if (!(parsed.monthIsWildcard || parsed.month.includes(st.month))) return false;
-  if (!parsed.dayIsWildcard && !parsed.weekdayIsWildcard) {
-    if (parsed.day.includes(st.day)) return true;
-    return parsed.weekday.includes(weekdayOf(st.year, st.month, st.day));
+/** Match check on integer fields via bitmask tests; wildcard fields skip. */
+function intMatches(parsed: ParsedCron, st: St): boolean {
+  if (!parsed.minuteIsWildcard) {
+    const mi = st.minute;
+    if (((mi < 30 ? st.mLo >>> mi : st.mHi >>> (mi - 30)) & 1) === 0) return false;
   }
-  if (!parsed.dayIsWildcard) return parsed.day.includes(st.day);
-  if (!parsed.weekdayIsWildcard)
-    return parsed.weekday.includes(weekdayOf(st.year, st.month, st.day));
+  if (!parsed.hourIsWildcard && ((st.hourMask >>> st.hour) & 1) === 0) return false;
+  if (!parsed.monthIsWildcard && ((st.monthMask >>> st.month) & 1) === 0) return false;
+  if (!parsed.dayIsWildcard && !parsed.weekdayIsWildcard) {
+    if (((st.dayMask >>> st.day) & 1) !== 0) return true;
+    return ((st.weekdayMask >>> st.weekday) & 1) !== 0;
+  }
+  if (!parsed.dayIsWildcard) return ((st.dayMask >>> st.day) & 1) !== 0;
+  if (!parsed.weekdayIsWildcard) return ((st.weekdayMask >>> st.weekday) & 1) !== 0;
   return true;
 }
 
 /** Integer translation of the advance/moveToDay/moveToMonth/resetToMonthBoundary cascade. */
-function intAdvanceDate(
-  parsed: ParsedCron,
-  st: { year: number; month: number; day: number; hour: number; minute: number },
-  next: boolean,
-): void {
+function intAdvanceDate(parsed: ParsedCron, st: St, next: boolean): void {
   const off = next ? 1 : -1;
-  const bHour = next ? parsed.hour[0] : parsed.hour.at(-1)!;
-  const bMin = next ? parsed.minute[0] : parsed.minute.at(-1)!;
+  const bHour = next ? parsed.hour[0] : parsed.hour[parsed.hour.length - 1];
+  const bMin = next ? parsed.minute[0] : parsed.minute[parsed.minute.length - 1];
 
   // Month mismatch
-  if (!(parsed.monthIsWildcard || parsed.month.includes(st.month))) {
-    const targetMonth = find(parsed.month, st.month + off, next);
+  if (!parsed.monthIsWildcard && ((st.monthMask >>> st.month) & 1) === 0) {
+    const targetMonth = next
+      ? maskNext(st.monthMask, st.month + 1)
+      : maskPrev(st.monthMask, st.month - 1);
     if (targetMonth !== null) {
       intResetToMonthBoundary(parsed, st, st.year, targetMonth, next, bHour, bMin);
     } else {
-      const boundaryMonth = next ? parsed.month[0] : parsed.month.at(-1)!;
+      const boundaryMonth = next ? parsed.month[0] : parsed.month[parsed.month.length - 1];
       intResetToMonthBoundary(parsed, st, st.year + off, boundaryMonth, next, bHour, bMin);
     }
     return;
@@ -216,16 +304,14 @@ function intAdvanceDate(
   const dim = getDaysInMonth(st.year, st.month);
 
   // Day/Weekday mismatch (with daysInMonth bound)
-  const dayIn = parsed.day.includes(st.day) && st.day <= dim;
+  const dayIn = ((st.dayMask >>> st.day) & 1) !== 0 && st.day <= dim;
   let dayOk: boolean;
   if (!parsed.dayIsWildcard && !parsed.weekdayIsWildcard) {
-    const wd = weekdayOf(st.year, st.month, st.day);
-    dayOk = dayIn || parsed.weekday.includes(wd);
+    dayOk = dayIn || ((st.weekdayMask >>> st.weekday) & 1) !== 0;
   } else if (!parsed.dayIsWildcard) {
     dayOk = dayIn;
   } else if (!parsed.weekdayIsWildcard) {
-    const wd = weekdayOf(st.year, st.month, st.day);
-    dayOk = parsed.weekday.includes(wd);
+    dayOk = ((st.weekdayMask >>> st.weekday) & 1) !== 0;
   } else {
     dayOk = true;
   }
@@ -235,8 +321,10 @@ function intAdvanceDate(
   }
 
   // Hour mismatch
-  if (!(parsed.hourIsWildcard || parsed.hour.includes(st.hour))) {
-    const targetHour = find(parsed.hour, st.hour + off, next);
+  if (!parsed.hourIsWildcard && ((st.hourMask >>> st.hour) & 1) === 0) {
+    const targetHour = next
+      ? maskNext(st.hourMask, st.hour + 1)
+      : maskPrev(st.hourMask, st.hour - 1);
     if (targetHour !== null) {
       st.hour = targetHour;
       st.minute = bMin;
@@ -249,11 +337,13 @@ function intAdvanceDate(
   // Minute mismatch. Reaching here means month/day/hour all matched, so intMatches
   // returned false solely because the minute differs — the minute can never already
   // match here (that would imply intMatches was true and this function never ran).
-  const targetMinute = find(parsed.minute, st.minute + off, next);
+  const targetMinute = minuteNext(st, st.minute + off, next);
   if (targetMinute !== null) {
     st.minute = targetMinute;
   } else {
-    const targetHour = find(parsed.hour, st.hour + off, next);
+    const targetHour = next
+      ? maskNext(st.hourMask, st.hour + 1)
+      : maskPrev(st.hourMask, st.hour - 1);
     if (targetHour !== null) {
       st.hour = targetHour;
       st.minute = bMin;
@@ -265,7 +355,7 @@ function intAdvanceDate(
 
 function intMoveToDay(
   parsed: ParsedCron,
-  st: { year: number; month: number; day: number; hour: number; minute: number },
+  st: St,
   next: boolean,
   daysInMonth: number,
   bHour: number,
@@ -280,19 +370,22 @@ function intMoveToDay(
     else if (!next && t < 1) targetDay = null;
     else targetDay = t;
   } else {
-    targetDay = find(parsed.day, st.day + off, next);
+    targetDay = next ? maskNext(st.dayMask, st.day + 1) : maskPrevDay(st.dayMask, st.day - 1);
   }
   const dayIsValid = next ? targetDay !== null && targetDay <= daysInMonth : targetDay !== null;
   if (dayIsValid) {
+    st.weekday = (st.weekday + ((targetDay! - st.day) % 7) + 7) % 7;
     st.day = targetDay!;
     st.hour = bHour;
     st.minute = bMin;
   } else {
-    const targetMonth = find(parsed.month, st.month + off, next);
+    const targetMonth = next
+      ? maskNext(st.monthMask, st.month + 1)
+      : maskPrev(st.monthMask, st.month - 1);
     if (targetMonth !== null) {
       intResetToMonthBoundary(parsed, st, st.year, targetMonth, next, bHour, bMin);
     } else {
-      const boundaryMonth = next ? parsed.month[0] : parsed.month.at(-1)!;
+      const boundaryMonth = next ? parsed.month[0] : parsed.month[parsed.month.length - 1];
       intResetToMonthBoundary(parsed, st, st.year + off, boundaryMonth, next, bHour, bMin);
     }
   }
@@ -300,7 +393,7 @@ function intMoveToDay(
 
 function intResetToMonthBoundary(
   parsed: ParsedCron,
-  st: { year: number; month: number; day: number; hour: number; minute: number },
+  st: St,
   year: number,
   month: number,
   next: boolean,
@@ -315,20 +408,21 @@ function intResetToMonthBoundary(
     const startDay = inOrMode ? 1 : parsed.day[0];
     st.day = Math.min(startDay, dim);
   } else {
-    const startDay = inOrMode ? dim : findPrevious(parsed.day, dim);
+    const startDay = inOrMode ? dim : maskPrevDay(st.dayMask, dim);
     if (startDay === null) {
       const off = -1;
-      const targetMonth = findPrevious(parsed.month, month + off);
+      const targetMonth = maskPrev(st.monthMask, month + off);
       if (targetMonth !== null) {
         intResetToMonthBoundary(parsed, st, year, targetMonth, next, bHour, bMin);
       } else {
-        const boundaryMonth = parsed.month.at(-1)!;
+        const boundaryMonth = parsed.month[parsed.month.length - 1];
         intResetToMonthBoundary(parsed, st, year + off, boundaryMonth, next, bHour, bMin);
       }
       return;
     }
     st.day = startDay;
   }
+  st.weekday = ((daysFromCivil(year, month, st.day) % 7) + 11) % 7;
   st.hour = bHour;
   st.minute = bMin;
 }
