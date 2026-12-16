@@ -38,16 +38,16 @@ Fast and tiny JavaScript/TypeScript cron parser with timezone support. Works eve
 
 cron-fast is designed for speed and efficiency. Here's how it compares to popular alternatives:
 
-> Tested with cron-fast v3.16.0, croner v11.0.1, cron-parser v5.10.7, cron-schedule v8.0.1 on Node.js v24.19.0
+> Tested with cron-fast v3.17.0, croner v11.1.0, cron-parser v5.10.7, cron-schedule v8.0.1 on Node.js v24.19.0
 
 | Operation           | cron-fast         | cron-schedule | cron-parser | croner    |
 | ------------------- | ----------------- | ------------- | ----------- | --------- |
-| Next run            | **6 126k ops/s**  | 238k ops/s    | 40k ops/s   | 64k ops/s |
-| Next 100 runs       | **124k ops/s**    | 5k ops/s      | 1k ops/s    | 2k ops/s  |
-| Previous run        | **5 735k ops/s**  | 186k ops/s    | 42k ops/s   | 68k ops/s |
-| Validation          | **16 439k ops/s** | 438k ops/s    | 104k ops/s  | 97k ops/s |
-| Validation (varied) | **16 798k ops/s** | 468k ops/s    | 129k ops/s  | 97k ops/s |
-| Parsing             | **16 672k ops/s** | 438k ops/s    | 104k ops/s  | 96k ops/s |
+| Next run            | **6 428k ops/s**  | 235k ops/s    | 39k ops/s   | 64k ops/s |
+| Next 100 runs       | **122k ops/s**    | 5k ops/s      | 1k ops/s    | 2k ops/s  |
+| Previous run        | **5 938k ops/s**  | 181k ops/s    | 42k ops/s   | 67k ops/s |
+| Validation          | **18 268k ops/s** | 432k ops/s    | 102k ops/s  | 95k ops/s |
+| Validation (varied) | **19 791k ops/s** | 490k ops/s    | 128k ops/s  | 98k ops/s |
+| Parsing             | **18 586k ops/s** | 433k ops/s    | 103k ops/s  | 96k ops/s |
 
 See [detailed benchmarks](docs/benchmark-comparison.md) (including Deno and Bun runtimes) for more information.
 
@@ -217,20 +217,20 @@ nextRun("0 9 * * *", { from: utc }).getTime() === nextRun("0 9 * * *", { from: e
 
 ## Bundle Size
 
-cron-fast is extremely lightweight and fully tree-shakeable. Here are the actual bundle sizes for different import scenarios (tested with v3.16.0):
+cron-fast is extremely lightweight and fully tree-shakeable. Here are the actual bundle sizes for different import scenarios (tested with v3.17.0):
 
 | Import                                                 | Raw      | Minified | Gzipped     |
 | ------------------------------------------------------ | -------- | -------- | ----------- |
-| `Full bundle (all exports)                           ` | 31.60 KB | 13.71 KB | **5.15 KB** |
-| `nextRun only                                        ` | 22.34 KB | 9.43 KB  | **3.63 KB** |
-| `previousRun only                                    ` | 21.06 KB | 8.77 KB  | **3.44 KB** |
-| `nextRuns only                                       ` | 22.94 KB | 9.68 KB  | **3.72 KB** |
-| `isValid only                                        ` | 10.34 KB | 3.68 KB  | **1.60 KB** |
-| `parse only                                          ` | 10.23 KB | 3.63 KB  | **1.57 KB** |
-| `describe only                                       ` | 17.53 KB | 7.05 KB  | **2.79 KB** |
-| `isMatch only                                        ` | 12.01 KB | 4.54 KB  | **1.95 KB** |
-| `Validation only (isValid + parse)                   ` | 10.35 KB | 3.68 KB  | **1.60 KB** |
-| `Scheduling only (nextRun + previousRun + nextRuns)  ` | 23.56 KB | 9.92 KB  | **3.79 KB** |
+| `Full bundle (all exports)                           ` | 29.40 KB | 13.30 KB | **5.05 KB** |
+| `nextRun only                                        ` | 20.13 KB | 9.03 KB  | **3.53 KB** |
+| `previousRun only                                    ` | 18.86 KB | 8.36 KB  | **3.34 KB** |
+| `nextRuns only                                       ` | 20.73 KB | 9.27 KB  | **3.61 KB** |
+| `isValid only                                        ` | 8.14 KB  | 3.28 KB  | **1.51 KB** |
+| `parse only                                          ` | 8.03 KB  | 3.23 KB  | **1.48 KB** |
+| `describe only                                       ` | 15.33 KB | 6.64 KB  | **2.69 KB** |
+| `isMatch only                                        ` | 9.81 KB  | 4.14 KB  | **1.85 KB** |
+| `Validation only (isValid + parse)                   ` | 8.15 KB  | 3.28 KB  | **1.51 KB** |
+| `Scheduling only (nextRun + previousRun + nextRuns)  ` | 21.36 KB | 9.52 KB  | **3.69 KB** |
 
 Import only what you need:
 

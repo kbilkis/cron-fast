@@ -82,143 +82,76 @@ export function parse(expression: string): ParsedCron {
   // so remember the first content failure (1=minute..5=weekday) and throw it
   // only after the count check.
   let badField = 0;
-
-  // Single-pass flat scan: one charCodeAt per position; the moment whitespace
-  // closes a field, run the star check and parse it inline. No second pass, no
-  // boundary re-reads. (Trailing field handled by a duplicated close-block
-  // below — a virtual `i === n` terminator tested slower: per-char branch.)
   let fields = 0;
-  let lo = 0;
-  let inField = false;
-  // Digit accumulation: a token that is nothing but digits is the most common
-  // field shape, so the scanner collects its value on the fly — pure-digit
-  // fields are validated inline and never reach parseFieldAt.
-  let tokVal = 0;
-  let tokPure = true;
-  let tokStar = false; // first char of token is '*' — set at token start only
-  for (let i = 0; i < n; i++) {
-    const c = s.charCodeAt(i);
+  let i = 0;
+  while (i < n) {
+    let c = s.charCodeAt(i);
     if (c === 32 || (c >= 9 && c <= 13)) {
-      if (inField) {
-        inField = false;
-        const hi = i;
-        const idx = fields++;
-        if (idx > 4 || badField !== 0) continue; // extras counted, content unchecked
-        if (tokPure) {
-          // pure-digit token (never '*'): inline single-value parse
-          if (idx === 0) {
-            if (tokVal > 59) badField = 1;
-            else minute = SINGLETONS[tokVal];
-          } else if (idx === 1) {
-            if (tokVal > 23) badField = 2;
-            else hour = SINGLETONS[tokVal];
-          } else if (idx === 2) {
-            if (tokVal < 1 || tokVal > 31) badField = 3;
-            else day = SINGLETONS[tokVal];
-          } else if (idx === 3) {
-            if (tokVal < 1 || tokVal > 12) badField = 4;
-            else {
-              month = SINGLETONS[tokVal - 1]; // pre-shifted to 0-indexed
-              monthShared = true;
-            }
-          } else {
-            if (tokVal > 7) badField = 5;
-            else weekdayRaw = SINGLETONS[tokVal];
-          }
-        } else if (idx === 0) {
-          minuteIsWildcard = tokStar && hi - lo === 1;
-          minute = minuteIsWildcard ? WC_MINUTE : parseFieldAt(s, lo, hi, 0, 59);
-          if (!minute) badField = 1;
-        } else if (idx === 1) {
-          hourIsWildcard = tokStar && hi - lo === 1;
-          hour = hourIsWildcard ? WC_HOUR : parseFieldAt(s, lo, hi, 0, 23);
-          if (!hour) badField = 2;
-        } else if (idx === 2) {
-          dayIsWildcard = tokStar && hi - lo === 1;
-          day = dayIsWildcard ? WC_DAY : parseFieldAt(s, lo, hi, 1, 31);
-          if (!day) badField = 3;
-        } else if (idx === 3) {
-          monthIsWildcard = tokStar && hi - lo === 1;
-          month = monthIsWildcard ? WC_MONTH : parseFieldAt(s, lo, hi, 1, 12, MONTH_NAMES);
-          if (!month) badField = 4;
-        } else {
-          weekdayIsWildcard = tokStar && hi - lo === 1;
-          if (!weekdayIsWildcard) {
-            weekdayRaw = parseFieldAt(s, lo, hi, 0, 7, WEEKDAY_NAMES);
-            if (!weekdayRaw) badField = 5;
-          }
-        }
-      }
-    } else {
-      const d = c - 48;
-      if (d <= 9) {
-        if (inField) {
-          if (d >= 0) tokVal = tokVal * 10 + d;
-          else tokPure = false;
-        } else {
-          inField = true;
-          lo = i;
-          tokVal = d;
-          tokPure = d >= 0;
-          tokStar = c === 42; // '*' lands here too (d=-6 <= 9); digits can't equal 42
-        }
-      } else {
-        if (!inField) {
-          inField = true;
-          lo = i;
-          tokVal = 0;
-          tokStar = c === 42;
-        }
-        tokPure = false;
-      }
+      i++;
+      continue;
     }
-  }
-  if (inField) {
-    const hi = n;
+
+    // Accumulate numeric fields while finding the end of the token.
+    const lo = i++;
+    let tokVal = c - 48;
+    let tokPure = tokVal >= 0 && tokVal <= 9;
+    const tokStar = c === 42;
+    while (i < n) {
+      c = s.charCodeAt(i);
+      if (c === 32 || (c >= 9 && c <= 13)) break;
+      const d = c - 48;
+      if (d >= 0 && d <= 9) tokVal = tokVal * 10 + d;
+      else tokPure = false;
+      i++;
+    }
+
+    const hi = i++;
     const idx = fields++;
-    if (idx <= 4 && badField === 0) {
-      if (tokPure) {
-        if (idx === 0) {
-          if (tokVal > 59) badField = 1;
-          else minute = SINGLETONS[tokVal];
-        } else if (idx === 1) {
-          if (tokVal > 23) badField = 2;
-          else hour = SINGLETONS[tokVal];
-        } else if (idx === 2) {
-          if (tokVal < 1 || tokVal > 31) badField = 3;
-          else day = SINGLETONS[tokVal];
-        } else if (idx === 3) {
-          if (tokVal < 1 || tokVal > 12) badField = 4;
-          else {
-            month = SINGLETONS[tokVal - 1]; // pre-shifted to 0-indexed
-            monthShared = true;
-          }
-        } else {
-          if (tokVal > 7) badField = 5;
-          else weekdayRaw = SINGLETONS[tokVal];
-        }
-      } else if (idx === 0) {
-        minuteIsWildcard = tokStar && hi - lo === 1;
-        minute = minuteIsWildcard ? WC_MINUTE : parseFieldAt(s, lo, hi, 0, 59);
-        if (!minute) badField = 1;
+    // Keep counting after an error so field-count errors take precedence.
+    if (idx > 4 || badField !== 0) continue;
+
+    if (tokPure) {
+      // pure-digit token (never '*'): inline single-value parse
+      if (idx === 0) {
+        if (tokVal > 59) badField = 1;
+        else minute = SINGLETONS[tokVal];
       } else if (idx === 1) {
-        hourIsWildcard = tokStar && hi - lo === 1;
-        hour = hourIsWildcard ? WC_HOUR : parseFieldAt(s, lo, hi, 0, 23);
-        if (!hour) badField = 2;
+        if (tokVal > 23) badField = 2;
+        else hour = SINGLETONS[tokVal];
       } else if (idx === 2) {
-        dayIsWildcard = tokStar && hi - lo === 1;
-        day = dayIsWildcard ? WC_DAY : parseFieldAt(s, lo, hi, 1, 31);
-        if (!day) badField = 3;
+        if (tokVal < 1 || tokVal > 31) badField = 3;
+        else day = SINGLETONS[tokVal];
       } else if (idx === 3) {
-        monthIsWildcard = tokStar && hi - lo === 1;
-        month = monthIsWildcard ? WC_MONTH : parseFieldAt(s, lo, hi, 1, 12, MONTH_NAMES);
-        if (!month) badField = 4;
-      } else {
-        weekdayIsWildcard = tokStar && hi - lo === 1;
-        if (!weekdayIsWildcard) {
-          weekdayRaw = parseFieldAt(s, lo, hi, 0, 7, WEEKDAY_NAMES);
-          if (!weekdayRaw) badField = 5;
+        if (tokVal < 1 || tokVal > 12) badField = 4;
+        else {
+          month = SINGLETONS[tokVal - 1]; // pre-shifted to 0-indexed
+          monthShared = true;
         }
+      } else {
+        if (tokVal > 7) badField = 5;
+        else weekdayRaw = SINGLETONS[tokVal];
+      }
+    } else if (idx === 0) {
+      minuteIsWildcard = tokStar && hi - lo === 1;
+      minute = minuteIsWildcard ? WC_MINUTE : parseFieldAt(s, lo, hi, 0, 59);
+      if (!minute) badField = 1;
+    } else if (idx === 1) {
+      hourIsWildcard = tokStar && hi - lo === 1;
+      hour = hourIsWildcard ? WC_HOUR : parseFieldAt(s, lo, hi, 0, 23);
+      if (!hour) badField = 2;
+    } else if (idx === 2) {
+      dayIsWildcard = tokStar && hi - lo === 1;
+      day = dayIsWildcard ? WC_DAY : parseFieldAt(s, lo, hi, 1, 31);
+      if (!day) badField = 3;
+    } else if (idx === 3) {
+      monthIsWildcard = tokStar && hi - lo === 1;
+      month = monthIsWildcard ? WC_MONTH : parseFieldAt(s, lo, hi, 1, 12, MONTH_NAMES);
+      if (!month) badField = 4;
+    } else {
+      weekdayIsWildcard = tokStar && hi - lo === 1;
+      if (!weekdayIsWildcard) {
+        weekdayRaw = parseFieldAt(s, lo, hi, 0, 7, WEEKDAY_NAMES);
+        if (!weekdayRaw) badField = 5;
       }
     }
   }
@@ -310,8 +243,7 @@ function parseFieldAt(
   max: number,
   names?: Record<string, number>,
 ): number[] | null {
-  // Note: pure-digit tokens 1-2 chars long never reach here — the scanner in
-  // parse() folds them inline. Only impure or longer tokens get this far.
+  // The scanner handles all pure-digit tokens inline.
   const values: number[] = [];
   let prev = -1;
   let needsSort = false;
