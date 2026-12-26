@@ -1,6 +1,6 @@
 {
   "name": "cron-fast",
-  "version": "3.17.0",
+  "version": "3.18.0",
   "description": "Fast and tiny JavaScript/TypeScript cron parser with timezone support - works in Node.js, Deno, Bun, Cloudflare Workers, and browsers. Zero dependencies.",
   "keywords": [
     "browser",
@@ -96,22 +96,22 @@
     "prepare": "simple-git-hooks"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/vitest-plugin": "^1.13.2",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "cron-parser": "^5.10.7",
+    "cron-parser": "^5.12.0",
     "cron-schedule": "^8.0.1",
     "cron-validate": "^1.5.3",
-    "croner": "^11.1.0",
+    "croner": "^11.2.1",
     "esbuild": "^0.28.2",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "mitata": "^1.0.34",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "simple-git-hooks": "^2.14.0",
-    "tsdown": "^0.23.10",
+    "tsdown": "^0.23.12",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
